@@ -1,5 +1,6 @@
-// Vendored copy of Herdr's shipped `spaces` mod (herdr-app 0.1.18), with three seams:
-// `this.avatar(w, t, fill, g)` draws a space's avatar in `row()`, each place's git info
+// Vendored copy of Herdr's shipped `spaces` mod (herdr-app 0.1.18), with four seams:
+// `this.avatar(w, t, fill, g)` draws a space's avatar in `row()`, `this.treeMark(w, t)` the
+// mark of a worktree row under its checkout, each place's git info
 // carries its worktree root as `top`, and `where` (a space's place key) is exported.
 // Upstream code: Apache-2.0, Copyright Herdr contributors.
 // Workspace spaces: stable colored avatars, worktrees under their checkout,
@@ -521,11 +522,15 @@ export default class Spaces extends View {
         h_flex()
           .gap(9)
           .items_center()
-          .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
+          .when(Boolean(tree), el => el.pl(22).child(this.treeMark(w, t)))
           .when(!tree, el => el.child(this.avatar(w, t, fill, g)))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(w.name))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
       );
+  }
+
+  treeMark(_w, t) {
+    return svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim);
   }
 
   compact({ w, i }, t) {
