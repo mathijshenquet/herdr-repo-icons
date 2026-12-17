@@ -22,8 +22,9 @@ For a space, the mod looks on the space's own machine, in this order:
 The first one found wins. Generate `.herdr/icons/` from wherever the project already
 defines its parts' icons, with a test that fails when the files are stale, so the two
 never drift. Spaces outside a git repo, or in a repo without an icon,
-keep Herdr's colored letter avatar. Worktree spaces keep their branch glyph under the
-main checkout, which shows the icon.
+keep Herdr's colored letter avatar. A worktree space under its main checkout shows its
+own icon (1 or 2) in place of the branch glyph; with only the repo's icon (3 or 4) it
+keeps the glyph, since the checkout's row already shows that one.
 
 Use `.herdr/icon.svg` when the repo root already has an `icon.svg` that means
 something else.
@@ -76,13 +77,15 @@ sidebar adopt that contract with an `image` kind, the vendored sidebar can go an
 resolver keeps working.
 
 - `mods/repo-icons/spaces-base.js` is a vendored copy of Herdr's shipped `spaces` mod
-  (herdr-app 0.1.18, Apache-2.0) with three seams: the avatar in `row()` calls
-  `this.avatar(w, t, fill, g)`, each place's git info keeps its worktree root as
+  (herdr-app 0.1.18, Apache-2.0) with four seams: the avatar in `row()` calls
+  `this.avatar(w, t, fill, g)`, a worktree row's mark calls `this.treeMark(w, t)`, each
+  place's git info keeps its worktree root as
   `top`, and `where` (a space's place key) is exported. Everything else (machine
   groups, worktrees, drag, menus, branches, the compact rail) is unchanged.
 - `mods/repo-icons/main.js` subclasses it: `check()` looks for the icons after the
   base's git check and publishes them to `space.icons`; `avatar()` draws the entry
-  and falls back to the letter.
+  and falls back to the letter; `treeMark()` draws a worktree's own entry and falls
+  back to the branch glyph.
 - `mods/repo-icons/remote-icon.js` finds, checks and caches the icons.
 
 The seam approach comes from
@@ -91,7 +94,7 @@ spaces to local image files instead. Use that one when you'd rather pick icons p
 computer than per repo.
 
 After a Herdr update, compare the shipped `mods/spaces/main.js` with
-`spaces-base.js`, carry the changes over and keep the two seams.
+`spaces-base.js`, carry the changes over and keep the four seams.
 
 ## License
 

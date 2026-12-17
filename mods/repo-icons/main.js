@@ -5,7 +5,9 @@
 // herdrdev/herdr-app#1183: { [space id]: { kind: "image" | "emoji" | "letter", value } }.
 // check() writes the repo's icons there, marked source "repo"; avatar() draws whatever is
 // there, so another mod's pick (any entry without source "repo") is drawn and never replaced.
-// Spaces without an entry keep Herdr's colored letter avatar.
+// Spaces without an entry keep Herdr's colored letter avatar. A worktree row under its
+// checkout shows an icon only when it is the worktree's own (icon.local or one for its name),
+// not the repo's shared one, which its checkout's row already shows.
 
 import { image } from "gpui-kit";
 import { checking, panes, setShared, shared, spaces } from "herdr";
@@ -22,6 +24,14 @@ export default class RepoIcons extends Spaces {
       return super.avatar({ ...w, name: pick.value }, t, fill, g);
     }
     return super.avatar(w, t, fill, g);
+  }
+
+  treeMark(w, t) {
+    const pick = (shared(ICONS) ?? {})[w.id];
+    if (pick?.kind === "image" && pick.value && (pick.source !== "repo" || pick.own)) {
+      return image(pick.value).size(16).flex_none().rounded(4);
+    }
+    return super.treeMark(w, t);
   }
 
   // After the base has looked at a place's git, look for the icons its repo carries.
@@ -54,8 +64,9 @@ export default class RepoIcons extends Spaces {
     }
     for (const w of here) {
       if (all[w.id] && all[w.id].source !== "repo") continue;
-      const value = local ?? named[w.name.toLowerCase()] ?? icon;
-      const next = value ? { kind: "image", value, source: "repo" } : undefined;
+      const own = local ?? named[w.name.toLowerCase()];
+      const value = own ?? icon;
+      const next = value ? { kind: "image", value, source: "repo", ...(own && { own: true }) } : undefined;
       if (JSON.stringify(all[w.id]) === JSON.stringify(next)) continue;
       if (next) all[w.id] = next;
       else delete all[w.id];
